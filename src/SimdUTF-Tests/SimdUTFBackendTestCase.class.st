@@ -12,6 +12,13 @@ Class {
 	#tag : 'Support'
 }
 
+{ #category : 'accessing' }
+SimdUTFBackendTestCase class >> defaultTimeLimit [
+	"The tests that compare with Zinc convert strings of 64 KiB through Zinc, which takes 7 to 9 s in the WebAssembly VMs on its own: the default limit of 10 s is hit as soon as the machine is busy"
+
+	^ 120 seconds
+]
+
 { #category : 'testing' }
 SimdUTFBackendTestCase class >> isAbstract [
 	^ self == SimdUTFBackendTestCase
