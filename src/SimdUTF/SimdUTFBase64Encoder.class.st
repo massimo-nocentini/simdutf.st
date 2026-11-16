@@ -1,5 +1,5 @@
 "
-I encode and decode base64 with SimdUTF, configured with the selectors of ZnBase64Encoder (but whitespace: and alphabet:), and convert whole buffers: SimdUTF base64Encoder can replace ZnBase64Encoder new where those selectors suffice.  I always skip ASCII white space when decoding, and refuse any other character outside the alphabet.
+I encode and decode base64 with SimdUTF, configured with the selectors of ZnBase64Encoder (but alphabet:, and whitespace: other than #separator, which signal SimdUTFArgumentError), and convert whole buffers: SimdUTF base64Encoder can replace ZnBase64Encoder new where those selectors suffice.  I always skip ASCII white space when decoding, and refuse any other character outside the alphabet.
 "
 Class {
 	#name : 'SimdUTFBase64Encoder',
@@ -181,6 +181,16 @@ SimdUTFBase64Encoder >> alphabet: aString [
 	"Custom alphabets are not offered: only those of standardAlphabetWith:and:"
 
 	^ SimdUTFArgumentError signal: 'SimdUTF: no custom base64 alphabet; use standardAlphabetWith:and:'
+]
+
+{ #category : 'initialization' }
+SimdUTFBase64Encoder >> whitespace: aSymbolOrNil [
+	"#separator, which I always do: ASCII white space (space, tab, LF, FF, CR) is skipped when decoding.  nil (no white space) and #any (any character outside the alphabet) are not offered"
+
+	aSymbolOrNil == #separator ifTrue: [ ^ self ].
+	^ SimdUTFArgumentError signal:
+		'SimdUTF: base64 always skips ASCII white space and refuses any other character; whitespace: takes only #separator, not '
+		, aSymbolOrNil printString
 ]
 
 { #category : 'initialization' }

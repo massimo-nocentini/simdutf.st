@@ -31,7 +31,10 @@ SimdUTFBase64EncoderTests >> testArguments [
 	self should: [ SimdUTF base64Encoder lineEndConvention: #nl ] raise: SimdUTFArgumentError.
 	self should: [ SimdUTF base64Encoder padding: $* ] raise: SimdUTFArgumentError.
 	self should: [ SimdUTF base64Encoder standardAlphabetWith: $. and: $_ ] raise: SimdUTFArgumentError.
-	self should: [ SimdUTF base64Encoder alphabet: 'abc' ] raise: SimdUTFArgumentError
+	self should: [ SimdUTF base64Encoder alphabet: 'abc' ] raise: SimdUTFArgumentError.
+	self should: [ SimdUTF base64Encoder whitespace: #any ] raise: SimdUTFArgumentError.
+	self should: [ SimdUTF base64Encoder whitespace: nil ] raise: SimdUTFArgumentError.
+	self assert: ((SimdUTF base64Encoder whitespace: #separator; yourself) decode: ' AQ ID ') equals: #[1 2 3]
 ]
 
 { #category : 'tests' }
