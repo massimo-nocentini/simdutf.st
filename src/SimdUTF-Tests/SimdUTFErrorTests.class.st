@@ -280,5 +280,13 @@ SimdUTFErrorTests >> testSubscriptOutOfBounds [
 	self should: [ SimdUTF utf8Encode: 'abc' from: 3 to: 1 ] raise: SubscriptOutOfBounds.
 	self should: [ SimdUTF utf8Decode: #[97] from: 1 to: 1 into: (ByteString new: 2) at: 4 ] raise: SubscriptOutOfBounds.
 	self should: [ SimdUTF base64Decode: 'QQ==' asWideString from: 2 to: 5 options: 0 lastChunk: 0 ] raise: SubscriptOutOfBounds.
-	self should: [ SimdUTF isAscii: 'abc' from: 2 to: 9 ] raise: SubscriptOutOfBounds
+	self should: [ SimdUTF isAscii: 'abc' from: 2 to: 9 ] raise: SubscriptOutOfBounds.
+	"an index out of the destination is out of range whatever its parity, a UTF-16 target too"
+	#( 0 -2 -1 4 5 6 7 ) do: [ :index |
+		self
+			should: [ SimdUTF encode: 'A' from: 1 to: 1 encoding: #utf16le bom: false into: (ByteArray new: 2) at: index ]
+			raise: SubscriptOutOfBounds.
+		self
+			should: [ SimdUTF encode: 'A' from: 1 to: 1 encoding: #utf8 bom: false into: (ByteArray new: 2) at: index ]
+			raise: SubscriptOutOfBounds ]
 ]

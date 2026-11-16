@@ -902,8 +902,10 @@ SimdUTF class >> runEncode: aString from: start to: stop flags: flags into: dest
 
 	| r |
 	self characterSource: aString.
-	(destOrNil notNil and: [ (flags bitAnd: 7) ~= 0 and: [ index class == SmallInteger and: [ index even ] ] ])
-		ifTrue: [ ^ SimdUTFArgumentError signal: 'SimdUTF: UTF-16 goes at an odd index of the destination' ].
+	"an even index of the destination, in its range, is refused here; out of its range, it is the backend's bad index (SubscriptOutOfBounds)"
+	(destOrNil notNil and: [ (flags bitAnd: 7) ~= 0 and: [ index class == SmallInteger and: [ index even
+		and: [ index >= 1 and: [ index <= (destOrNil basicSize + 1) ] ] ] ] ])
+			ifTrue: [ ^ SimdUTFArgumentError signal: 'SimdUTF: UTF-16 goes at an odd index of the destination' ].
 	r := (self backendFor: aString size) encode: aString from: start to: stop flags: flags into: destOrNil at: index.
 	r simdUTFFailed ifFalse: [ ^ r ].
 	^ self
