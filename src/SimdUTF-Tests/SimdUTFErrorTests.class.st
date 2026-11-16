@@ -57,6 +57,40 @@ SimdUTFErrorTests >> testArgumentErrors [
 ]
 
 { #category : 'tests' }
+SimdUTFErrorTests >> testArgumentsThatAreNotIndexable [
+	"A one-argument convenience checks the kind of its argument before it asks its size"
+
+	{ nil. 42. Object new } do: [ :each |
+		{
+			[ :x | SimdUTF utf8Encode: x ].
+			[ :x | SimdUTF utf8SizeOf: x ].
+			[ :x | SimdUTF utf8Decode: x ].
+			[ :x | SimdUTF utf8DecodeSkippingBOM: x ].
+			[ :x | SimdUTF utf8DecodeWide: x ].
+			[ :x | SimdUTF utf8DecodeLatin1: x ].
+			[ :x | SimdUTF utf8CharacterCountOf: x ].
+			[ :x | SimdUTF utf16LEEncode: x ].
+			[ :x | SimdUTF utf16BEEncode: x ].
+			[ :x | SimdUTF utf16SizeOf: x ].
+			[ :x | SimdUTF utf16LEDecode: x ].
+			[ :x | SimdUTF utf16BEDecode: x ].
+			[ :x | SimdUTF isValidUTF8: x ].
+			[ :x | SimdUTF validateUTF8: x ].
+			[ :x | SimdUTF isValidUTF16LE: x ].
+			[ :x | SimdUTF isValidUTF16BE: x ].
+			[ :x | SimdUTF isValidUTF32: x ].
+			[ :x | SimdUTF isAscii: x ].
+			[ :x | SimdUTF firstNonAsciiIndexIn: x ].
+			[ :x | SimdUTF base64Encode: x ].
+			[ :x | SimdUTF base64URLEncode: x ].
+			[ :x | SimdUTF base64Decode: x ].
+			[ :x | SimdUTF base64URLDecode: x ].
+			[ :x | SimdUTF base64Encoder encode: x ].
+			[ :x | SimdUTF base64Encoder decode: x ] } do: [ :call |
+				self should: [ call value: each ] raise: SimdUTFArgumentError ] ]
+]
+
+{ #category : 'tests' }
 SimdUTFErrorTests >> testBackendFailuresInCheckOrder [
 	"Each call fails at one check of the primitive contract, the earlier checks passing, or failing too where the order is the point"
 

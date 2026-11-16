@@ -34,14 +34,14 @@ SimdUTFBase64Encoder >> initialize [
 SimdUTFBase64Encoder >> encode: aByteArray [
 	"A ByteString of the base64 of aByteArray"
 
-	^ self encode: aByteArray from: 1 to: aByteArray size
+	^ self encode: aByteArray from: 1 to: (SimdUTF unitsOf: aByteArray)
 ]
 
 { #category : 'converting' }
 SimdUTFBase64Encoder >> decode: aString [
 	"A ByteArray of the base64 aString"
 
-	^ self decode: aString from: 1 to: aString size
+	^ self decode: aString from: 1 to: (SimdUTF unitsOf: aString)
 ]
 
 { #category : 'converting' }

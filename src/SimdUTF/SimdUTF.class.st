@@ -192,7 +192,7 @@ SimdUTF class >> protocol [
 SimdUTF class >> utf8Encode: aString [
 	"A ByteArray of the UTF-8 of aString"
 
-	^ self runEncode: aString from: 1 to: aString size flags: 0 into: nil at: 1
+	^ self runEncode: aString from: 1 to: (self unitsOf: aString) flags: 0 into: nil at: 1
 ]
 
 { #category : 'utf-8' }
@@ -213,7 +213,7 @@ SimdUTF class >> utf8Encode: aString from: start to: stop into: aByteArray at: i
 SimdUTF class >> utf8SizeOf: aString [
 	"The exact bytes of the UTF-8 of aString"
 
-	^ self runMeasure: aString from: 1 to: aString size flags: 0 input: #characters
+	^ self runMeasure: aString from: 1 to: (self unitsOf: aString) flags: 0 input: #characters
 ]
 
 { #category : 'utf-8' }
@@ -227,7 +227,7 @@ SimdUTF class >> utf8SizeOf: aString from: start to: stop [
 SimdUTF class >> utf8Decode: bytes [
 	"The narrowest String of the UTF-8 bytes; every U+FEFF is kept"
 
-	^ self runDecode: bytes from: 1 to: bytes size flags: 0 into: nil at: 1
+	^ self runDecode: bytes from: 1 to: (self unitsOf: bytes) flags: 0 into: nil at: 1
 ]
 
 { #category : 'utf-8' }
@@ -241,21 +241,21 @@ SimdUTF class >> utf8Decode: bytes from: start to: stop [
 SimdUTF class >> utf8DecodeSkippingBOM: bytes [
 	"The narrowest String of the UTF-8 bytes, without one leading U+FEFF"
 
-	^ self runDecode: bytes from: 1 to: bytes size flags: self flagBOM into: nil at: 1
+	^ self runDecode: bytes from: 1 to: (self unitsOf: bytes) flags: self flagBOM into: nil at: 1
 ]
 
 { #category : 'utf-8' }
 SimdUTF class >> utf8DecodeWide: bytes [
 	"A WideString of the UTF-8 bytes"
 
-	^ self runDecode: bytes from: 1 to: bytes size flags: self flagWide into: nil at: 1
+	^ self runDecode: bytes from: 1 to: (self unitsOf: bytes) flags: self flagWide into: nil at: 1
 ]
 
 { #category : 'utf-8' }
 SimdUTF class >> utf8DecodeLatin1: bytes [
 	"A ByteString of the UTF-8 bytes; SimdUTFInvalidCharacter (1002) beyond U+00FF"
 
-	^ self runDecode: bytes from: 1 to: bytes size flags: self flagLatin1 into: nil at: 1
+	^ self runDecode: bytes from: 1 to: (self unitsOf: bytes) flags: self flagLatin1 into: nil at: 1
 ]
 
 { #category : 'utf-8' }
@@ -269,7 +269,7 @@ SimdUTF class >> utf8Decode: bytes from: start to: stop into: aString at: index 
 SimdUTF class >> utf8CharacterCountOf: bytes [
 	"The characters of the UTF-8 bytes"
 
-	^ (self runMeasure: bytes from: 1 to: bytes size flags: self opDecoded input: #utf8) // 2
+	^ (self runMeasure: bytes from: 1 to: (self unitsOf: bytes) flags: self opDecoded input: #utf8) // 2
 ]
 
 { #category : 'utf-8' }
@@ -283,35 +283,35 @@ SimdUTF class >> utf8CharacterCountOf: bytes from: start to: stop [
 SimdUTF class >> utf16LEEncode: aString [
 	"A ByteArray of the UTF-16LE of aString, without BOM"
 
-	^ self runEncode: aString from: 1 to: aString size flags: self encodingUTF16LE into: nil at: 1
+	^ self runEncode: aString from: 1 to: (self unitsOf: aString) flags: self encodingUTF16LE into: nil at: 1
 ]
 
 { #category : 'utf-16' }
 SimdUTF class >> utf16BEEncode: aString [
 	"A ByteArray of the UTF-16BE of aString, without BOM"
 
-	^ self runEncode: aString from: 1 to: aString size flags: self encodingUTF16BE into: nil at: 1
+	^ self runEncode: aString from: 1 to: (self unitsOf: aString) flags: self encodingUTF16BE into: nil at: 1
 ]
 
 { #category : 'utf-16' }
 SimdUTF class >> utf16SizeOf: aString [
 	"The exact bytes of the UTF-16 of aString"
 
-	^ self runMeasure: aString from: 1 to: aString size flags: self encodingUTF16LE input: #characters
+	^ self runMeasure: aString from: 1 to: (self unitsOf: aString) flags: self encodingUTF16LE input: #characters
 ]
 
 { #category : 'utf-16' }
 SimdUTF class >> utf16LEDecode: bytes [
 	"The narrowest String of the UTF-16LE bytes (a BOM is U+FEFF)"
 
-	^ self runDecode: bytes from: 1 to: bytes size flags: self encodingUTF16LE into: nil at: 1
+	^ self runDecode: bytes from: 1 to: (self unitsOf: bytes) flags: self encodingUTF16LE into: nil at: 1
 ]
 
 { #category : 'utf-16' }
 SimdUTF class >> utf16BEDecode: bytes [
 	"The narrowest String of the UTF-16BE bytes (a BOM is U+FEFF)"
 
-	^ self runDecode: bytes from: 1 to: bytes size flags: self encodingUTF16BE into: nil at: 1
+	^ self runDecode: bytes from: 1 to: (self unitsOf: bytes) flags: self encodingUTF16BE into: nil at: 1
 ]
 
 { #category : 'converting' }
@@ -391,7 +391,7 @@ SimdUTF class >> sizeOf: aString from: start to: stop encoding: anEncoding bom: 
 SimdUTF class >> isValidUTF8: bytes [
 	"Whether bytes are valid UTF-8"
 
-	^ (self verdictOn: bytes from: 1 to: bytes size flags: 0) = 0
+	^ (self verdictOn: bytes from: 1 to: (self unitsOf: bytes) flags: 0) = 0
 ]
 
 { #category : 'validation' }
@@ -405,7 +405,7 @@ SimdUTF class >> isValidUTF8: bytes from: start to: stop [
 SimdUTF class >> validateUTF8: bytes [
 	"Answer bytes, or signal SimdUTFInvalidUTF8"
 
-	^ self validateUTF8: bytes from: 1 to: bytes size
+	^ self validateUTF8: bytes from: 1 to: (self unitsOf: bytes)
 ]
 
 { #category : 'validation' }
@@ -422,14 +422,14 @@ SimdUTF class >> validateUTF8: bytes from: start to: stop [
 SimdUTF class >> isValidUTF16LE: bytes [
 	"Whether bytes are valid UTF-16LE (an odd size is not)"
 
-	^ (self verdictOn: bytes from: 1 to: bytes size flags: self encodingUTF16LE) = 0
+	^ (self verdictOn: bytes from: 1 to: (self unitsOf: bytes) flags: self encodingUTF16LE) = 0
 ]
 
 { #category : 'validation' }
 SimdUTF class >> isValidUTF16BE: bytes [
 	"Whether bytes are valid UTF-16BE (an odd size is not)"
 
-	^ (self verdictOn: bytes from: 1 to: bytes size flags: self encodingUTF16BE) = 0
+	^ (self verdictOn: bytes from: 1 to: (self unitsOf: bytes) flags: self encodingUTF16BE) = 0
 ]
 
 { #category : 'validation' }
@@ -482,7 +482,7 @@ SimdUTF class >> base64Encode: bytes [
 	^ self
 		runBase64Encode: bytes
 		from: 1
-		to: bytes size
+		to: (self unitsOf: bytes)
 		options: self base64Standard
 		lineLength: 0
 		lineEnd: self lineEndLF
@@ -497,7 +497,7 @@ SimdUTF class >> base64URLEncode: bytes [
 	^ self
 		runBase64Encode: bytes
 		from: 1
-		to: bytes size
+		to: (self unitsOf: bytes)
 		options: self base64URL
 		lineLength: 0
 		lineEnd: self lineEndLF
@@ -512,7 +512,7 @@ SimdUTF class >> base64Decode: aString [
 	^ self
 		runBase64Decode: aString
 		from: 1
-		to: aString size
+		to: (self unitsOf: aString)
 		options: self base64Standard
 		lastChunk: self lastChunkStrict
 		into: nil
@@ -526,7 +526,7 @@ SimdUTF class >> base64URLDecode: aString [
 	^ self
 		runBase64Decode: aString
 		from: 1
-		to: aString size
+		to: (self unitsOf: aString)
 		options: self base64URL
 		lastChunk: self lastChunkLoose
 		into: nil
@@ -848,6 +848,14 @@ SimdUTF class >> byteSource: anObject [
 	units := anObject simdUTFUnits.
 	(units == #bytes or: [ units == #latin1 ]) ifFalse: [
 		SimdUTFArgumentError signal: 'SimdUTF: not a ByteArray or a ByteString: ' , anObject class name ]
+]
+
+{ #category : 'private' }
+SimdUTF class >> unitsOf: anObject [
+	"The size of anObject, which a convenience asks before the kind of anObject is checked: SimdUTFArgumentError when SimdUTF reads no object of its kind (nil, 42, Object new would signal another Error, not indexable)"
+
+	self anySource: anObject.
+	^ anObject size
 ]
 
 { #category : 'private' }
