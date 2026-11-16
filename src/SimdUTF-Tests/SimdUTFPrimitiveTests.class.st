@@ -57,6 +57,28 @@ SimdUTFPrimitiveTests >> testForwarders [
 ]
 
 { #category : 'tests' }
+SimdUTFPrimitiveTests >> testKindsOnlyThePrimitiveTakes [
+	"The primitive takes any byte or word object; SimdUTFSmalltalk (and SimdUTFLibrary) take the kinds that simdUTFUnits names, and answer #'bad argument' for the others; the facade refuses them on every backend (docs/SimdUTF.md, Backends)"
+
+	| words large |
+	words := WordArray with: 65.
+	large := 2 raisedTo: 70.
+	self assert: (SimdUTFPrimitives encode: words from: 1 to: 1 flags: 0 into: nil at: 1) equals: #[65].
+	self assert: (SimdUTFSmalltalk encode: words from: 1 to: 1 flags: 0 into: nil at: 1) ec equals: #'bad argument'.
+	self assert: (SimdUTFPrimitives validate: large from: 1 to: 9 flags: 64) equals: 0.
+	self assert: (SimdUTFSmalltalk validate: large from: 1 to: 9 flags: 64) ec equals: #'bad argument'.
+	self
+		assert: (SimdUTFPrimitives decode: #[97 98] from: 1 to: 2 flags: 0 wideStringClass: WideString into: (WordArray new: 4) at: 1)
+		equals: 2.
+	self
+		assert: (SimdUTFSmalltalk decode: #[97 98] from: 1 to: 2 flags: 0 wideStringClass: WideString into: (WordArray new: 4) at: 1) ec
+		equals: #'bad argument'.
+	self should: [ SimdUTF utf8Encode: words ] raise: SimdUTFArgumentError.
+	self should: [ SimdUTF isAscii: large ] raise: SimdUTFArgumentError.
+	self should: [ SimdUTF utf8Decode: #[97 98] from: 1 to: 2 into: (WordArray new: 4) at: 1 ] raise: SimdUTFArgumentError
+]
+
+{ #category : 'tests' }
 SimdUTFPrimitiveTests >> testInfo [
 	| info |
 	info := SimdUTFPrimitives primInfo.

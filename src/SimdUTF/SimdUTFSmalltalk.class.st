@@ -1,6 +1,8 @@
 "
 I am the backend of SimdUTF in pure Smalltalk, on my class side: I answer the backend protocol exactly as the primitives of the SimdUTFPlugin answer it, with the same checks in the same order, sizes, error codes, positions, line rule and handling of the BOM (a port of the scalar code of simdutf 9.4.0).  I am the backend of every VM without the plugin and the library, and the oracle of the differential tests.
 
+The kinds of my sources and destinations are those that simdUTFUnits names: ByteArray, ByteString, ByteSymbol, WideString, WideSymbol and their subclasses (CompiledCode excepted).  The primitive takes any other byte or word object too (a WordArray, a LargePositiveInteger, a Bitmap...); for those I answer #'bad argument' at its check (2) or (7), where it answers a result.  So the same answers hold for the kinds of simdUTFUnits, which are the only ones the facade passes, and which the differential tests use.
+
 My check methods (checkEncode:..., checkDecode:..., checkMeasure:..., checkValidate:..., checkBase64Encode:..., checkBase64Decode:...) run the checks (1) to (7) of the primitive contract, in its order, and answer nil, or the SimdUTFFailure the primitive would fail with.  SimdUTFLibrary runs them too, before it pins anything.
 
 Every result is allocated once, at its exact size, after every validation that can fail (a base64 decode excepted, whose validation is the decode itself).

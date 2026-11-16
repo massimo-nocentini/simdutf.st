@@ -397,6 +397,17 @@ SimdUTFLibraryTests >> testPassableCopies [
 ]
 
 { #category : 'tests' }
+SimdUTFLibraryTests >> testKindsOnlyThePrimitiveTakes [
+	"The library takes the kinds that simdUTFUnits names, as SimdUTFSmalltalk: #'bad argument' for any other byte or word object, which the primitive takes (docs/SimdUTF.md, Backends)"
+
+	self assert: (SimdUTFLibrary encode: (WordArray with: 65) from: 1 to: 1 flags: 0 into: nil at: 1) ec equals: #'bad argument'.
+	self assert: (SimdUTFLibrary validate: (2 raisedTo: 70) from: 1 to: 9 flags: 64) ec equals: #'bad argument'.
+	self
+		assert: (SimdUTFLibrary decode: #[97 98] from: 1 to: 2 flags: 0 wideStringClass: WideString into: (WordArray new: 4) at: 1) ec
+		equals: #'bad argument'
+]
+
+{ #category : 'tests' }
 SimdUTFLibraryTests >> testPinStateRestored [
 	"Sources and destinations are pinned for a call only: an object pinned before stays pinned, the others are unpinned, whatever the call answers"
 

@@ -867,6 +867,14 @@ SimdUTF class >> anySource: anObject [
 ]
 
 { #category : 'private' }
+SimdUTF class >> destination: destOrNil [
+	"Signal SimdUTFArgumentError unless destOrNil is nil or of a kind that simdUTFUnits names: the primitive would take any other byte or word object (a WordArray), SimdUTFSmalltalk and SimdUTFLibrary would not, and the facade answers alike on every backend"
+
+	(destOrNil notNil and: [ destOrNil simdUTFUnits isNil ]) ifTrue: [
+		SimdUTFArgumentError signal: 'SimdUTF: not a ByteArray or a String: ' , destOrNil class name ]
+]
+
+{ #category : 'private' }
 SimdUTF class >> flagsFor: anEncoding bom: aBoolean [
 	"The flags of an encoding (#utf8, #utf16le, #utf16be), with SU_F_BOM when aBoolean"
 
@@ -902,6 +910,7 @@ SimdUTF class >> runEncode: aString from: start to: stop flags: flags into: dest
 
 	| r |
 	self characterSource: aString.
+	self destination: destOrNil.
 	"an even index of the destination, in its range, is refused here; out of its range, it is the backend's bad index (SubscriptOutOfBounds)"
 	(destOrNil notNil and: [ (flags bitAnd: 7) ~= 0 and: [ index class == SmallInteger and: [ index even
 		and: [ index >= 1 and: [ index <= (destOrNil basicSize + 1) ] ] ] ] ])
@@ -921,6 +930,7 @@ SimdUTF class >> runDecode: bytes from: start to: stop flags: flags into: destOr
 
 	| source first last offset input r |
 	self byteSource: bytes.
+	self destination: destOrNil.
 	input := (flags bitAnd: 7) = 0
 		ifTrue: [ #utf8 ]
 		ifFalse: [ #utf16 ].
@@ -1000,6 +1010,7 @@ SimdUTF class >> runBase64Encode: bytes from: start to: stop options: options li
 
 	| r |
 	self byteSource: bytes.
+	self destination: destOrNil.
 	r := (self backendFor: bytes size)
 		base64Encode: bytes from: start to: stop options: options lineLength: lineLength lineEnd: lineEnd into: destOrNil at: index.
 	r simdUTFFailed ifFalse: [ ^ r ].
@@ -1040,7 +1051,9 @@ SimdUTF class >> runBase64Decode: aString from: start to: stop options: options 
 			last := source size.
 			offset := start - 1.
 			input := #wideBase64 ]
-		ifFalse: [ self byteSource: aString ].
+		ifFalse: [
+			self byteSource: aString.
+			self destination: destOrNil ].
 	r := (self backendFor: source size)
 		base64Decode: source from: first to: last options: options lastChunk: mode into: destOrNil at: index.
 	r simdUTFFailed ifFalse: [ ^ r ].
