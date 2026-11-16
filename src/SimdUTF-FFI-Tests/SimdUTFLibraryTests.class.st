@@ -397,6 +397,32 @@ SimdUTFLibraryTests >> testPassableCopies [
 ]
 
 { #category : 'tests' }
+SimdUTFLibraryTests >> testPinnedWhileAnotherProcessUsesIt [
+	"Two processes of one priority use the address of one object, each yielding inside its bracket (as a preemption does: processPreemptionYields): the object stays pinned for as long as either one holds the address, and is unpinned at the end"
+
+	| shared library inside done log |
+	shared := String new: 100 withAll: $a.
+	library := SimdUTFLibrary uniqueInstance.
+	inside := OrderedCollection new.
+	log := OrderedCollection new.
+	done := Semaphore new.
+	#( #a #b ) do: [ :name |
+		[
+			[ library with: shared address: [ :address |
+				log add: name.
+				Processor yield.
+				inside add: shared isPinnedInMemory.
+				Processor yield.
+				inside add: (PointerUtils oopForObject: shared) = address.
+				log add: name ] ]
+					ensure: [ done signal ] ] forkAt: Processor activePriority - 1 ].
+	done wait; wait.
+	self assert: log asArray equals: #( #a #a #b #b ).
+	self assert: inside asArray equals: #( true true true true ).
+	self deny: shared isPinnedInMemory
+]
+
+{ #category : 'tests' }
 SimdUTFLibraryTests >> testExternalAddressDestination [
 	"An ExternalAddress is a ByteArray: written into its own 8 bytes, as by the plugin, never through the address it holds"
 

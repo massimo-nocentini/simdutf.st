@@ -5,7 +5,7 @@ My class side answers the backend protocol of SimdUTF as the primitives answer i
 
 A source is read in place when it is exactly a ByteArray, a ByteString or a WideString (simdUTFFFIEncoding), else from a copy of its units (simdUTFPassableCopy: a Symbol, an instance of a subclass).  A result is made in two calls: one that sizes it (su_ffi_measure, or the base64 formula), then one that writes it into a new object, made pinned and unpinned once the call returns.  A destination is written in place when it is exactly a ByteArray, a ByteString or a WideString, else through a copy of its units, copied back when the call succeeds.  An object is pinned for the call only, and left as pinned as it was.
 
-Callouts use the default same-thread runner (FFILibrary>>runner), which the pinning needs: under a runner of another thread one process could unpin an object while the callout of another one reads it.
+Callouts use the default same-thread runner (FFILibrary>>runner), which the pinning needs: under a runner of another thread one process could unpin an object while the callout of another one reads it.  The same can happen between the green threads of one OS thread (a process preempted inside its bracket lets the others of its priority run): an object is pinned, used and unpinned under a reentrant Mutex (pinLock), so that a process never unpins what another one still reads.  Code outside me that unpins an object I am given is its own business.
 
 I look for the library in the directories of the VM, the image and the system (FFIUnix64LibraryFinder and the like), as libSimdUTFFFI.so, libSimdUTFFFI.dylib, SimdUTFFFI.dll or libSimdUTFFFI.dll; libraryPath: names it instead.
 "
@@ -15,7 +15,8 @@ Class {
 	#classVars : [
 		'Availability',
 		'LibraryPath',
-		'MinimumUnits'
+		'MinimumUnits',
+		'PinLock'
 	],
 	#category : 'SimdUTF-FFI-Library',
 	#package : 'SimdUTF-FFI',
@@ -62,6 +63,18 @@ SimdUTFLibrary class >> base64Decode: s from: a to: b options: o lastChunk: m in
 	"As primitiveBase64Decode"
 
 	^ self uniqueInstance base64Decode: s from: a to: b options: o lastChunk: m into: d at: i
+]
+
+{ #category : 'class initialization' }
+SimdUTFLibrary class >> initialize [
+	PinLock := Mutex new
+]
+
+{ #category : 'private' }
+SimdUTFLibrary class >> pinLock [
+	"The Mutex under which an object is pinned, its address used and the object unpinned (with:address:); reentrant for its owner.  Callouts of the same-thread runner stop the whole VM anyway, so serializing them costs no parallelism"
+
+	^ PinLock ifNil: [ PinLock := Mutex new ]
 ]
 
 { #category : 'accessing' }
@@ -314,12 +327,14 @@ SimdUTFLibrary >> passable: anObject [
 
 { #category : 'private' }
 SimdUTFLibrary >> with: anObject address: aBlock [
-	"The value of aBlock for the address of the first unit of anObject, pinned meanwhile (pinInMemory answers the previous state, which is restored).  Pinning a young object copies it to old space and leaves a forwarder in anObject; the send of yourself follows it, so that the primitive of oopForObject: gets the object, not the forwarder on which it would fail and be retried (some 17 us a call)"
+	"The value of aBlock for the address of the first unit of anObject, pinned meanwhile (pinInMemory answers the previous state, which is restored).  Pinning a young object copies it to old space and leaves a forwarder in anObject; the send of yourself follows it, so that the primitive of oopForObject: gets the object, not the forwarder on which it would fail and be retried (some 17 us a call).
+	The whole of it runs under pinLock: the previous state is the truth only when no other process pins and unpins anObject meanwhile.  Without the lock, a process B that pinned an object that a process A had pinned would leave the unpinning to A, which could unpin it while B still uses its address (processPreemptionYields: a process preempted between its callouts lets the others of its priority run).  The lock is reentrant, so the destination of an into: form is pinned inside the bracket of the source"
 
-	| wasPinned |
-	wasPinned := anObject pinInMemory.
-	^ [ aBlock value: (PointerUtils oopForObject: anObject yourself) ]
-		ensure: [ wasPinned ifFalse: [ anObject unpinInMemory ] ]
+	^ self class pinLock critical: [
+		| wasPinned |
+		wasPinned := anObject pinInMemory.
+		[ aBlock value: (PointerUtils oopForObject: anObject yourself) ]
+			ensure: [ wasPinned ifFalse: [ anObject unpinInMemory ] ] ]
 ]
 
 { #category : 'accessing - platform' }
