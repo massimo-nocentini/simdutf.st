@@ -74,6 +74,19 @@ SimdUTFFacadeTests >> testNotFound [
 ]
 
 { #category : 'tests' }
+SimdUTFFacadeTests >> testMissingModuleIsNotFound [
+	"A primitive of a module that the VM cannot find fails with what SimdUTF takes for a missing plugin (SimdUTF class>>resolve:input:units:retry: then takes another backend)"
+
+	self assert: self primitiveOfAMissingModule isNotFound
+]
+
+{ #category : 'helpers' }
+SimdUTFFacadeTests >> primitiveOfAMissingModule [
+	<primitive: 'primitiveInfo' module: 'SimdUTFPluginThatIsNotThere' error: ec>
+	^ SimdUTFFailure on: ec
+]
+
+{ #category : 'tests' }
 SimdUTFFacadeTests >> testOverBudget [
 	"A real allocation failure: grow by the payload and 1 MiB, then call once more"
 
