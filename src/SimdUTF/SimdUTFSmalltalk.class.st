@@ -839,15 +839,37 @@ SimdUTFSmalltalk class >> countNonAsciiIn: s from: a to: b [
 
 { #category : 'ascii' }
 SimdUTFSmalltalk class >> firstNonAsciiIn: s from: a to: b [
-	"The index of the first byte a to b of s at or above 128, or 0 (the primitive of
-	MiscPrimitivePlugin, which takes any byte object)"
+	"The index of the first byte a to b of s at or above 128, or 0, in a time of the order of
+	b - a.  The primitive of MiscPrimitivePlugin (findFirstInString:inSet:startingAt:, which
+	takes any byte object) has no stop index: it scans up to the first such byte or to the end
+	of s.  It runs on s itself when the bytes past b are no more than the range (or 256);
+	else a short range is scanned here, and a long one in windows copied out of s (256 bytes,
+	doubling up to 64 KiB), so that a small range of a large buffer costs its own size"
 
-	| k |
+	| k tail window buffer n map found |
 	a > b ifTrue: [ ^ 0 ].
-	k := ByteString findFirstInString: s inSet: self nonAsciiMap startingAt: a.
-	^ k > b
-		ifTrue: [ 0 ]
-		ifFalse: [ k ]
+	map := self nonAsciiMap.
+	tail := s basicSize - b.
+	(tail <= 256 or: [ tail <= (b - a) ]) ifTrue: [
+		k := ByteString findFirstInString: s inSet: map startingAt: a.
+		^ k > b
+			ifTrue: [ 0 ]
+			ifFalse: [ k ] ].
+	k := a.
+	n := b min: a + 63.
+	[ k <= n ] whileTrue: [
+		(s basicAt: k) >= 128 ifTrue: [ ^ k ].
+		k := k + 1 ].
+	window := 256.
+	[ k <= b ] whileTrue: [
+		n := b - k + 1 min: window.
+		(buffer isNil or: [ buffer size ~= n ]) ifTrue: [ buffer := ByteArray new: n ].
+		buffer replaceFrom: 1 to: n with: s startingAt: k.
+		found := ByteString findFirstInString: buffer inSet: map startingAt: 1.
+		found > 0 ifTrue: [ ^ k + found - 1 ].
+		k := k + n.
+		window := window * 2 min: 65536 ].
+	^ 0
 ]
 
 { #category : 'ascii' }

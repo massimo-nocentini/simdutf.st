@@ -131,6 +131,45 @@ SimdUTFSemanticsTests >> testUTF8BOMKept [
 ]
 
 { #category : 'tests' }
+SimdUTFSemanticsTests >> testShortRangesOfALargeBuffer [
+	"A call on a short range of a large ASCII buffer costs the range, not the buffer: 1000 checks and decodes of 10 bytes of 8 MB take well under 5 s (before, on the Smalltalk backend, each one scanned the 8 MB three times, some 12 s in all on Cog)"
+
+	| big time |
+	big := ByteArray new: 8 * 1024 * 1024 withAll: 97.
+	big at: big size put: 200.
+	time := [
+		1 to: 1000 do: [ :k |
+			self assert: (SimdUTF isAscii: big from: k to: k + 9).
+			self assert: (SimdUTF utf8Decode: big from: k to: k + 9) size equals: 10 ] ] timeToRun.
+	self assert: time < 5 seconds description: 'took ' , time printString.
+	self assert: (SimdUTF firstNonAsciiIndexIn: big from: 1 to: big size) equals: big size.
+	self deny: (SimdUTF isAscii: big from: 1 to: big size).
+	self assert: (SimdUTF utf8SizeOf: (big copyFrom: 1 to: 100) asString from: 1 to: 10) equals: 10
+]
+
+{ #category : 'tests' }
+SimdUTFSemanticsTests >> testFirstNonAsciiInRanges [
+	"SimdUTFSmalltalk class>>firstNonAsciiIn:from:to:, whatever the range and the bytes after it: the primitive on the buffer, the loop of a short range, or the windows of a long one"
+
+	| buffer |
+	buffer := ByteArray new: 300000 withAll: 65.
+	#( #( 1 10 ) #( 1 64 ) #( 1 65 ) #( 7 1000 ) #( 100 70000 ) #( 5 299999 ) #( 299990 300000 ) #( 1 300000 ) #( 150000 150000 ) )
+		do: [ :range |
+			| a b |
+			a := range first.
+			b := range last.
+			{ nil. a. a + 1. a + 62. a + 63. a + 64. a + 255. a + 256. a + 319. a + 320. a + 70000. b - 1. b. b + 1 } do: [ :position |
+				| expected |
+				(position notNil and: [ position between: 1 and: buffer size ]) ifTrue: [ buffer at: position put: 200 ].
+				expected := (position notNil and: [ position between: a and: b ])
+					ifTrue: [ position ]
+					ifFalse: [ 0 ].
+				self assert: (SimdUTFSmalltalk firstNonAsciiIn: buffer from: a to: b) equals: expected.
+				self assert: (SimdUTFSmalltalk firstNonAsciiIn: buffer asString from: a to: b) equals: expected.
+				(position notNil and: [ position between: 1 and: buffer size ]) ifTrue: [ buffer at: position put: 65 ] ] ]
+]
+
+{ #category : 'tests' }
 SimdUTFSemanticsTests >> testUTF8SizeOfUFFFF [
 	self assert: (SimdUTF utf8SizeOf: (String with: (Character value: 16rFFFF))) equals: 3
 ]
