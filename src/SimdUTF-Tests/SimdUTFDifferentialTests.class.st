@@ -19,6 +19,13 @@ SimdUTFDifferentialTests class >> calls [
 	^ 20000
 ]
 
+{ #category : 'accessing' }
+SimdUTFDifferentialTests class >> defaultTimeLimit [
+	"20,000 calls of a selector take a second or two natively, and up to ten times as long on the WebAssembly VMs"
+
+	^ 120 seconds
+]
+
 { #category : 'running' }
 SimdUTFDifferentialTests >> setUp [
 	super setUp.
@@ -127,8 +134,17 @@ SimdUTFDifferentialTests >> range: random [
 ]
 
 { #category : 'helpers' }
+SimdUTFDifferentialTests >> print: anObject [
+	"The printString of anObject, or what it is when that fails (a WideString holding a word above 16r3FFFFFFF cannot print)"
+
+	^ [ anObject printString ]
+		on: Error
+		do: [ :error | 'a ' , anObject class name , ' of size ' , anObject size printString , ' (' , error class name , ')' ]
+]
+
+{ #category : 'helpers' }
 SimdUTFDifferentialTests >> run: aSelector with: argumentsBlock [
-	"Compare the backends on random calls of aSelector, whose arguments argumentsBlock makes from a random source, range and destination"
+	"Compare the backends on random calls of aSelector, whose arguments argumentsBlock makes from a random source, range and destination.  The arguments are made once: each backend gets them with its own copy of the destination"
 
 	| random mismatches |
 	random := Random seed: aSelector hash.
@@ -140,16 +156,18 @@ SimdUTFDifferentialTests >> run: aSelector with: argumentsBlock [
 		destination := self destination: random.
 		d1 := self copyOf: destination.
 		d2 := self copyOf: destination.
-		plugin := SimdUTFPrimitives perform: aSelector withArguments: (argumentsBlock value: range value: d1 value: random copy).
-		arguments := argumentsBlock value: range value: d2 value: random.
-		smalltalk := SimdUTFSmalltalk perform: aSelector withArguments: arguments.
+		arguments := argumentsBlock value: range value: d1 value: random.
+		plugin := SimdUTFPrimitives perform: aSelector withArguments: arguments.
+		smalltalk := SimdUTFSmalltalk
+			perform: aSelector
+			withArguments: (arguments collect: [ :each | each == d1 ifTrue: [ d2 ] ifFalse: [ each ] ]).
 		((self answer: plugin equals: smalltalk) and: [
 			 (plugin isInteger and: [ plugin >= 0 and: [ d1 notNil and: [ d1 ~~ source ] ] ]) not or: [ d1 = d2 ] ])
 			ifFalse: [
 				mismatches size < 10 ifTrue: [
-					mismatches add: aSelector , ' ' , (arguments collect: [ :each | each printString ]) printString , ' -> plugin '
-						, plugin printString , ', smalltalk ' , smalltalk printString , ', destinations ' , d1 printString , ' '
-						, d2 printString ] ] ].
+					mismatches add: aSelector , ' ' , (arguments collect: [ :each | self print: each ]) printString , ' -> plugin '
+						, (self print: plugin) , ', smalltalk ' , (self print: smalltalk) , ', destinations ' , (self print: d1) , ' '
+						, (self print: d2) ] ] ].
 	self assert: mismatches isEmpty description: [ mismatches asArray printString ]
 ]
 
