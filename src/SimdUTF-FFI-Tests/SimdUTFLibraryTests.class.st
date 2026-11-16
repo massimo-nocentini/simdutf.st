@@ -397,6 +397,33 @@ SimdUTFLibraryTests >> testPassableCopies [
 ]
 
 { #category : 'tests' }
+SimdUTFLibraryTests >> testExternalAddressDestination [
+	"An ExternalAddress is a ByteArray: written into its own 8 bytes, as by the plugin, never through the address it holds"
+
+	| memory destination source before |
+	source := String new: 100 withAll: $z.
+	memory := ExternalAddress allocate: 16.
+	[
+		1 to: 16 do: [ :k | memory byteAt: k put: 0 ].
+		destination := memory copy.
+		before := (1 to: 8) collect: [ :k | destination basicAt: k ].
+		self assert: (SimdUTFLibrary encode: source from: 1 to: 4 flags: 0 into: destination at: 1) equals: 4.
+		self assert: ((1 to: 8) collect: [ :k | destination basicAt: k ]) equals: #( 122 122 122 122 ) , (before copyFrom: 5 to: 8).
+		self assert: ((1 to: 16) collect: [ :k | memory byteAt: k ]) equals: (Array new: 16 withAll: 0).
+		destination := memory copy.
+		self assert: (SimdUTFSmalltalk encode: source from: 1 to: 4 flags: 0 into: destination at: 1) equals: 4.
+		self assert: ((1 to: 4) collect: [ :k | destination basicAt: k ]) equals: #( 122 122 122 122 ).
+		self assert: ((1 to: 16) collect: [ :k | memory byteAt: k ]) equals: (Array new: 16 withAll: 0).
+		destination := memory copy.
+		self
+			assert: (SimdUTFLibrary decode: 'abcdef' asByteArray from: 1 to: 6 flags: 0 wideStringClass: WideString into: destination at: 2)
+			equals: 6.
+		self assert: ((2 to: 7) collect: [ :k | destination basicAt: k ]) equals: 'abcdef' asByteArray asArray.
+		self assert: ((1 to: 16) collect: [ :k | memory byteAt: k ]) equals: (Array new: 16 withAll: 0) ]
+		ensure: [ memory free ]
+]
+
+{ #category : 'tests' }
 SimdUTFLibraryTests >> testKindsOnlyThePrimitiveTakes [
 	"The library takes the kinds that simdUTFUnits names, as SimdUTFSmalltalk: #'bad argument' for any other byte or word object, which the primitive takes (docs/SimdUTF.md, Backends)"
 

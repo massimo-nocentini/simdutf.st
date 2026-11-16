@@ -565,7 +565,7 @@ SimdUTFSmalltalk class >> decodeUTF8: s from: first to: b into: r at: at bytes: 
 					ifTrue: [
 						next := self firstNonAsciiIn: s from: k to: b.
 						next = 0 ifTrue: [ next := b + 1 ].
-						r replaceFrom: p to: p + (next - k) - 1 with: s startingAt: k.
+						r simdUTFReplaceFrom: p to: p + (next - k) - 1 with: s startingAt: k.
 						p := p + (next - k).
 						k := next ]
 					ifFalse: [
@@ -621,7 +621,7 @@ SimdUTFSmalltalk class >> encode: s from: a to: b flags: f words: words into: r 
 							ifFalse: [
 								next := self firstNonAsciiIn: s from: k to: b.
 								next = 0 ifTrue: [ next := b + 1 ].
-								r replaceFrom: p to: p + (next - k) - 1 with: s startingAt: k.
+								r simdUTFReplaceFrom: p to: p + (next - k) - 1 with: s startingAt: k.
 								p := p + (next - k).
 								k := next - 1 ] ]
 					ifFalse: [ p := self putUTF8: unit into: r at: p ] ]

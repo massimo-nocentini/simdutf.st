@@ -1,6 +1,14 @@
 Extension { #name : 'ByteArray' }
 
 { #category : '*SimdUTF' }
+ByteArray >> simdUTFReplaceFrom: start to: stop with: replacement startingAt: repStart [
+	"Write the units repStart on of replacement into my units start to stop, as the plugin writes a destination: into my own bytes, whatever my class overrides (ExternalAddress>>replaceFrom:to:with:startingAt: writes through the address that it holds).  The primitive of ByteArray, else unit by unit"
+
+	<primitive: 105>
+	start to: stop do: [ :k | self basicAt: k put: (replacement basicAt: repStart - start + k) ]
+]
+
+{ #category : '*SimdUTF' }
 ByteArray >> simdUTFUnits [
 	"What SimdUTF reads me as: bytes (a layout fact, which my subclasses share)"
 

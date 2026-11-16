@@ -276,7 +276,7 @@ SimdUTFLibrary >> answer: anInteger [
 
 { #category : 'private' }
 SimdUTFLibrary >> into: d at: i during: aBlock [
-	"The answer of aBlock for the address of the destination d, whether the library writes words into it (0 or 1) and its units: d itself, pinned meanwhile, when the FFI passes it in place (exactly a ByteArray, a ByteString or a WideString); else a copy of its units (simdUTFPassableCopy), copied back into d from i on when aBlock answers the units written"
+	"The answer of aBlock for the address of the destination d, whether the library writes words into it (0 or 1) and its units: d itself, pinned meanwhile, when the FFI passes it in place (exactly a ByteArray, a ByteString or a WideString); else a copy of its units (simdUTFPassableCopy), copied back into the units of d from i on when aBlock answers the units written (simdUTFReplaceFrom:to:with:startingAt:, which no subclass overrides: ExternalAddress>>replaceFrom:to:with:startingAt: would write through the address that d holds)"
 
 	| target written |
 	target := self passable: d.
@@ -284,7 +284,7 @@ SimdUTFLibrary >> into: d at: i during: aBlock [
 	written := self with: target address: [ :address |
 		aBlock value: address value: target simdUTFFFIEncoding value: target basicSize ].
 	(target ~~ d and: [ written > 0 ]) ifTrue: [
-		d replaceFrom: i to: i + written - 1 with: target startingAt: i ].
+		d simdUTFReplaceFrom: i to: i + written - 1 with: target startingAt: i ].
 	^ self answer: written
 ]
 

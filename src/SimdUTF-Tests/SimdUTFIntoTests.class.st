@@ -15,6 +15,34 @@ SimdUTFIntoTests >> sentinels: n [
 ]
 
 { #category : 'tests' }
+SimdUTFIntoTests >> testDestinationsWrittenInPlace [
+	"A destination is written into its own bytes, as the plugin writes it, whatever its class overrides (ExternalAddress>>replaceFrom:to:with:startingAt: writes through the address it holds)"
+
+	| destination source |
+	source := String new: 100 withAll: $z.
+	destination := SimdUTFTestRedirectedBytes new: 8.
+	self assert: (self backendObject encode: source from: 1 to: 4 flags: 0 into: destination at: 2) equals: 4.
+	self assert: (destination unitsUpTo: 8) equals: #( 0 122 122 122 122 0 0 0 ).
+	destination := SimdUTFTestRedirectedBytes new: 8.
+	source := #[97 98 99 195 169 100] , (ByteArray new: 94 withAll: 97).
+	self
+		assert: (self backendObject decode: source from: 1 to: 6 flags: 0 wideStringClass: WideString into: destination at: 2)
+		equals: 5.
+	self assert: (destination unitsUpTo: 8) equals: #( 0 97 98 99 233 100 0 0 ).
+	destination := SimdUTFTestRedirectedBytes new: 8.
+	self assert: (SimdUTF utf8Encode: 'abcé' from: 1 to: 4 into: destination at: 1) equals: 5.
+	self assert: (destination unitsUpTo: 8) equals: #( 97 98 99 195 169 0 0 0 ).
+	destination := SimdUTFTestRedirectedBytes new: 8.
+	self assert: (SimdUTF base64Decode: 'QUJD' from: 1 to: 4 options: 0 lastChunk: 1 into: destination at: 3) equals: 3.
+	self assert: (destination unitsUpTo: 8) equals: #( 0 0 65 66 67 0 0 0 ).
+	destination := SimdUTFTestRedirectedBytes new: 8.
+	self
+		assert: (SimdUTF base64Encode: #[1 2 3] from: 1 to: 3 options: 0 lineLength: 0 lineEnd: 0 into: destination at: 1)
+		equals: 4.
+	self assert: (destination unitsUpTo: 4) equals: 'AQID' asByteArray asArray
+]
+
+{ #category : 'tests' }
 SimdUTFIntoTests >> testBase64DecodeInto [
 	| destination |
 	destination := self sentinels: 8.

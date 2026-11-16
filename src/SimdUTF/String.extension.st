@@ -1,6 +1,14 @@
 Extension { #name : 'String' }
 
 { #category : '*SimdUTF' }
+String >> simdUTFReplaceFrom: start to: stop with: replacement startingAt: repStart [
+	"Write the units repStart on of replacement into my units start to stop, as the plugin writes a destination: into my own units, whatever my class overrides.  The primitive, else unit by unit"
+
+	<primitive: 105>
+	start to: stop do: [ :k | self basicAt: k put: (replacement basicAt: repStart - start + k) ]
+]
+
+{ #category : '*SimdUTF' }
 String >> simdUTF8Encoded [
 	^ SimdUTF utf8Encode: self
 ]
