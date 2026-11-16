@@ -91,6 +91,34 @@ SimdUTFErrorTests >> testArgumentsThatAreNotIndexable [
 ]
 
 { #category : 'tests' }
+SimdUTFErrorTests >> testWideBase64ArgumentsFirst [
+	"A WideString to decode from base64 has its arguments checked, in the order of the primitive, before its characters beyond 127: the same signal as a ByteString with the same arguments"
+
+	| wide narrow readOnly |
+	wide := self wide: #( 81 300 81 81 ).
+	narrow := 'Q*QQ' copy.
+	readOnly := ByteArray new: 8.
+	readOnly beReadOnlyObject.
+	{ wide. narrow } do: [ :source |
+		self should: [ SimdUTF base64Decode: source from: 1 to: 4 options: 5 lastChunk: 0 ] raise: SimdUTFArgumentError.
+		self should: [ SimdUTF base64Decode: source from: 1 to: 4 options: 0 lastChunk: 7 ] raise: SimdUTFArgumentError.
+		self should: [ SimdUTF base64Decode: source from: 1 to: 4 options: 0 lastChunk: 0 into: #( 1 2 ) at: 1 ] raise: SimdUTFArgumentError.
+		self should: [ SimdUTF base64Decode: source from: 1 to: 4 options: 0 lastChunk: 0 into: (WideString new: 8) at: 1 ] raise: SimdUTFArgumentError.
+		self
+			assert: ([ SimdUTF base64Decode: source from: 1 to: 4 options: 0 lastChunk: 0 into: readOnly at: 1 ]
+				on: SimdUTFArgumentError do: [ :e | e messageText ])
+			equals: 'read-only destination'.
+		self should: [ SimdUTF base64Decode: source from: 1 to: 4 options: 0 lastChunk: 0 into: (ByteArray new: 1) at: 9 ] raise: SubscriptOutOfBounds.
+		self should: [ SimdUTF base64Decode: source from: 1 to: 4 options: 0 lastChunk: 0 into: (ByteArray new: 8) at: 1.5 ] raise: SimdUTFArgumentError ].
+	"the arguments right, the character beyond 127 is code 7 at it"
+	self
+		should: [ SimdUTF base64Decode: wide from: 1 to: 4 options: 0 lastChunk: 0 into: (ByteArray new: 8) at: 1 ]
+		raise: SimdUTFInvalidBase64
+		code: 7
+		position: 2
+]
+
+{ #category : 'tests' }
 SimdUTFErrorTests >> testBackendFailuresInCheckOrder [
 	"Each call fails at one check of the primitive contract, the earlier checks passing, or failing too where the order is the point"
 

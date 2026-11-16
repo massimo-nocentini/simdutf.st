@@ -1011,7 +1011,7 @@ SimdUTF class >> runBase64Encode: bytes from: start to: stop options: options li
 
 { #category : 'private' }
 SimdUTF class >> runBase64Decode: aString from: start to: stop options: options lastChunk: mode into: destOrNil at: index [
-	"The answer of primitiveBase64Decode, resolved.  A WideString source is narrowed to a ByteString copy of the range first: a character beyond 127 is error 7 at it"
+	"The answer of primitiveBase64Decode, resolved.  A WideString source is narrowed to a ByteString copy of the range first: a character beyond 127 is error 7 at it.  Its arguments are checked before, in the order of the primitive (the numbers, the options and the mode, the range, the destination), so that a bad argument signals as with a ByteString"
 
 	| source first last offset input r |
 	source := aString.
@@ -1021,10 +1021,14 @@ SimdUTF class >> runBase64Decode: aString from: start to: stop options: options 
 	offset := 0.
 	aString simdUTFUnits == #utf32
 		ifTrue: [
-			(start class == SmallInteger and: [ stop class == SmallInteger ]) ifFalse: [
-				^ self signalFailure: (SimdUTFFailure on: #'bad argument') ].
+			(SimdUTFSmalltalk areSmallIntegers: { start. stop. options. mode. index }) ifFalse: [
+				^ self signalFailure: SimdUTFSmalltalk badArgument ].
+			((options = 0 or: [ options = 1 or: [ options = 8 ] ]) and: [ mode = 0 or: [ mode = 1 ] ]) ifFalse: [
+				^ self signalFailure: SimdUTFSmalltalk badArgument ].
 			(start >= 1 and: [ start <= (stop + 1) and: [ stop <= aString size ] ]) ifFalse: [
-				^ self signalFailure: (SimdUTFFailure on: #'bad index') ].
+				^ self signalFailure: SimdUTFSmalltalk badIndex ].
+			(SimdUTFSmalltalk checkDestination: destOrNil at: index source: aString bytes: true words: false even: false)
+				ifNotNil: [ :failure | ^ self signalFailure: failure ].
 			start to: stop do: [ :k |
 				(aString basicAt: k) > 127 ifTrue: [
 					^ self resolve: (SimdUTFSmalltalk errorWord: 7 at: k) input: #wideBase64 units: aString size retry: nil ] ].
