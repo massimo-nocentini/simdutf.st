@@ -124,8 +124,20 @@ SimdUTFLibrary class >> libraryPath: aStringOrNil [
 
 	LibraryPath := aStringOrNil.
 	Availability := nil.
-	FFIMethodRegistry uniqueInstance resetSingleClass: self.
+	self resetCallouts.
 	SimdUTF resetBackend
+]
+
+{ #category : 'private' }
+SimdUTFLibrary class >> resetCallouts [
+	"Put back the methods of my callouts as written, so that each one is made again, for the library named now, at its next call.  Not FFIMethodRegistry>>resetSingleClass:, which removes the methods from its set while it walks the set: a removal can move a method of mine to a slot already walked, and that callout keeps the library it found"
+
+	| registry methods |
+	registry := FFIMethodRegistry uniqueInstance.
+	methods := (registry compiledMethods select: [ :each | each methodClass == self ]) asArray.
+	methods do: [ :each |
+		registry resetMethod: each.
+		registry compiledMethods remove: each ifAbsent: [ nil ] ]
 ]
 
 { #category : 'accessing' }
