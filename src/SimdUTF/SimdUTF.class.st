@@ -750,16 +750,28 @@ SimdUTF class >> roomFor: bytes [
 	bytes < 1048576 ifTrue: [ ^ self ].
 	room := 2 * bytes + 4194304.
 	free := Smalltalk vm parameterAt: 54.
-	(free isInteger and: [ free < room ]) ifTrue: [ Smalltalk growMemoryByAtLeast: room ]
+	(free isInteger and: [ free < room ]) ifTrue: [ self growMemoryBy: room ]
+]
+
+{ #category : 'private' }
+SimdUTF class >> growMemoryBy: bytes [
+	"Whether the memory grew by at least bytes: growMemoryByAtLeast: signals OutOfMemory when it cannot, which is no error here (old space has a maximum, in WebAssembly its window; the caller collects the garbage instead, or the allocation does)"
+
+	^ [
+	  Smalltalk growMemoryByAtLeast: bytes.
+	  true ]
+		on: OutOfMemory
+		do: [ :error | error return: false ]
 ]
 
 { #category : 'private' }
 SimdUTF class >> resolve: answer input: aSymbol units: n retry: aBlock [
-	"The answer of a public method for the answer of a backend: a result, or a signal, after one retry on OVER_BUDGET or a missing module.  aSymbol says what the source holds (#utf8, #utf16, #characters, #base64), which names the error class (#wideBase64: base64 in a WideString, whose positions count characters); #verdict answers an error word instead of signalling it"
+	"The answer of a public method for the answer of a backend: a result, or a signal, after one retry on a missing module and at most two on OVER_BUDGET.  aSymbol says what the source holds (#utf8, #utf16, #characters, #base64), which names the error class (#wideBase64: base64 in a WideString, whose positions count characters); #verdict answers an error word instead of signalling it.
+	OVER_BUDGET: the backend could not allocate its result, and the VM collected no garbage for it.  The first time, the memory grows by the payload and 1 MiB (a failed allocation in old space means no free chunk is large enough) and the call is made again.  When the memory cannot grow (old space has a maximum, as in WebAssembly, where it must stay in its window), or when the call answers OVER_BUDGET again, all the garbage is collected and the call is made a last time.  OVER_BUDGET after the collection is OutOfMemory"
 
-	| r word status code payload grown reset error |
+	| r word status code payload grown collected reset error |
 	r := answer.
-	grown := reset := false.
+	grown := collected := reset := false.
 	[ r simdUTFFailed ] whileTrue: [
 		r isInteger
 			ifFalse: [
@@ -773,9 +785,11 @@ SimdUTF class >> resolve: answer input: aSymbol units: n retry: aBlock [
 				code := (word bitShift: -2) bitAnd: 1023.
 				payload := word bitShift: -12.
 				status = 1 ifTrue: [
-					grown ifTrue: [ ^ OutOfMemory signal ].
+					collected ifTrue: [ ^ OutOfMemory signal ].
+					(grown or: [ (self growMemoryBy: payload + 1048576) not ]) ifTrue: [
+						collected := true.
+						Smalltalk garbageCollect ].
 					grown := true.
-					Smalltalk growMemoryByAtLeast: payload + 1048576.
 					r := aBlock value: (self backendFor: n) ].
 				status = 2 ifTrue: [
 					aSymbol == #verdict ifTrue: [ ^ r ].

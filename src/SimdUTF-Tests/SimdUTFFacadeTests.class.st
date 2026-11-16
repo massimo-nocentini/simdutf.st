@@ -100,11 +100,41 @@ SimdUTFFacadeTests >> testOverBudgetBelowFreeSpace [
 ]
 
 { #category : 'tests' }
-SimdUTFFacadeTests >> testOverBudgetTwice [
-	| backend |
+SimdUTFFacadeTests >> testOverBudgetCannotGrow [
+	"When the memory cannot grow (old space has a maximum, as in WebAssembly; here the maximum of vm parameter 67 is below the old space), the garbage is collected and the call made once more"
+
+	| maximum fullGCs backend |
+	maximum := Smalltalk vm parameterAt: 67.
+	[
+	Smalltalk vm parameterAt: 67 put: 1.
+	fullGCs := Smalltalk vm parameterAt: 7.
+	backend := self script: { self word: 1 code: 0 payload: 1024. #[1 2] }.
+	self assert: (SimdUTF utf8Encode: 'abc') equals: #[1 2].
+	self assert: backend calls equals: 2.
+	self assert: (Smalltalk vm parameterAt: 7) > fullGCs.
 	backend := self script: { self word: 1 code: 0 payload: 1024. self word: 1 code: 0 payload: 1024 }.
 	self should: [ SimdUTF utf8Encode: 'abc' ] raise: OutOfMemory.
-	self assert: backend calls equals: 2
+	self assert: backend calls equals: 2 ] ensure: [ Smalltalk vm parameterAt: 67 put: maximum ]
+]
+
+{ #category : 'tests' }
+SimdUTFFacadeTests >> testOverBudgetTwice [
+	"The growth did not help: the garbage is collected and the call made a last time"
+
+	| fullGCs backend |
+	fullGCs := Smalltalk vm parameterAt: 7.
+	backend := self script: { self word: 1 code: 0 payload: 1024. self word: 1 code: 0 payload: 1024. #[1 2] }.
+	self assert: (SimdUTF utf8Encode: 'abc') equals: #[1 2].
+	self assert: backend calls equals: 3.
+	self assert: (Smalltalk vm parameterAt: 7) > fullGCs
+]
+
+{ #category : 'tests' }
+SimdUTFFacadeTests >> testOverBudgetThrice [
+	| backend |
+	backend := self script: { self word: 1 code: 0 payload: 1024. self word: 1 code: 0 payload: 1024. self word: 1 code: 0 payload: 1024 }.
+	self should: [ SimdUTF utf8Encode: 'abc' ] raise: OutOfMemory.
+	self assert: backend calls equals: 3
 ]
 
 { #category : 'tests' }
