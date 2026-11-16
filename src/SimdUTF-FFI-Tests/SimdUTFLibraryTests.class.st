@@ -610,6 +610,24 @@ SimdUTFLibraryTests >> testTfPointerAddressLeftToSimdJSON [
 ]
 
 { #category : 'tests' }
+SimdUTFLibraryTests >> testYoungObjects [
+	"Sources and destinations just made, which pinning copies to old space leaving a forwarder in their variables, are read and written in place"
+
+	| source destination |
+	source := (WideString new: 3) at: 1 put: $a; at: 2 put: (Character value: 16rE9); at: 3 put: (Character value: 16r20AC); yourself.
+	self assert: (SimdUTFLibrary encode: source copy from: 1 to: 3 flags: 0 into: nil at: 1) equals: #[97 195 169 226 130 172].
+	destination := ByteArray new: 8.
+	self assert: (SimdUTFLibrary encode: source copy from: 1 to: 3 flags: 0 into: destination at: 2) equals: 6.
+	self assert: destination equals: #[0 97 195 169 226 130 172 0].
+	destination := WideString new: 4 withAll: $-.
+	self
+		assert: (SimdUTFLibrary decode: #[97 195 169 226 130 172] copy from: 1 to: 6 flags: 0 wideStringClass: WideString into: destination at: 2)
+		equals: 3.
+	self assert: destination equals: (source copyWithFirst: $-).
+	self deny: destination isPinnedInMemory
+]
+
+{ #category : 'tests' }
 SimdUTFLibraryTests >> testVersionAndNames [
 	| forced |
 	self assert: SimdUTFLibrary protocol equals: SimdUTF protocol.

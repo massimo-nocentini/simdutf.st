@@ -314,11 +314,11 @@ SimdUTFLibrary >> passable: anObject [
 
 { #category : 'private' }
 SimdUTFLibrary >> with: anObject address: aBlock [
-	"The value of aBlock for the address of the first unit of anObject, pinned meanwhile (pinInMemory answers the previous state, which is restored)"
+	"The value of aBlock for the address of the first unit of anObject, pinned meanwhile (pinInMemory answers the previous state, which is restored).  Pinning a young object copies it to old space and leaves a forwarder in anObject; the send of yourself follows it, so that the primitive of oopForObject: gets the object, not the forwarder on which it would fail and be retried (some 17 us a call)"
 
 	| wasPinned |
 	wasPinned := anObject pinInMemory.
-	^ [ aBlock value: (PointerUtils oopForObject: anObject) ]
+	^ [ aBlock value: (PointerUtils oopForObject: anObject yourself) ]
 		ensure: [ wasPinned ifFalse: [ anObject unpinInMemory ] ]
 ]
 
