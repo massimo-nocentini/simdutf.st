@@ -163,13 +163,15 @@ SimdUTFBase64Encoder >> noPadding [
 
 { #category : 'initialization' }
 SimdUTFBase64Encoder >> standardAlphabetWith: first and: second [
-	"$+ and $/, or $- and $_"
+	"$+ and $/, or $- and $_; the last alphabet set wins, for decoding too (as ZnBase64Encoder)"
 
 	(first = $+ and: [ second = $/ ]) ifTrue: [
 		url := false.
+		any := false.
 		^ self ].
 	(first = $- and: [ second = $_ ]) ifTrue: [
 		url := true.
+		any := false.
 		^ self ].
 	^ SimdUTFArgumentError signal: 'SimdUTF: the alphabet ends with $+ $/ or $- $_'
 ]
@@ -183,16 +185,17 @@ SimdUTFBase64Encoder >> alphabet: aString [
 
 { #category : 'initialization' }
 SimdUTFBase64Encoder >> beForURLEncoding [
-	"The URL alphabet, no padding, lenient"
+	"The URL alphabet, no padding, lenient; the last alphabet set wins, for decoding too"
 
 	url := true.
+	any := false.
 	padding := false.
 	strict := false
 ]
 
 { #category : 'initialization' }
 SimdUTFBase64Encoder >> beForAnyAlphabet [
-	"Decode either alphabet; encode the standard one"
+	"Decode either alphabet; encode the standard one.  An alphabet set later (standardAlphabetWith:and:, beForURLEncoding) takes its place"
 
 	any := true.
 	url := false

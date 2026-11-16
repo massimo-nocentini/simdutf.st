@@ -77,6 +77,25 @@ SimdUTFBase64EncoderTests >> testOptions [
 ]
 
 { #category : 'tests' }
+SimdUTFBase64EncoderTests >> testLastAlphabetWins [
+	"An alphabet set after beForAnyAlphabet takes its place for decoding too, as in ZnBase64Encoder"
+
+	| encoder |
+	encoder := SimdUTF base64Encoder beForAnyAlphabet; beForURLEncoding; yourself.
+	self assert: (encoder decode: '-_8') equals: #[251 255].
+	self should: [ encoder decode: '+/8' ] raise: SimdUTFInvalidBase64.
+	self should: [ ZnBase64Encoder new beForURLEncoding; decode: '+/8' ] raise: ZnCharacterEncodingError.
+	encoder := SimdUTF base64Encoder beForAnyAlphabet; standardAlphabetWith: $+ and: $/; yourself.
+	self assert: (encoder decode: '+/8=') equals: #[251 255].
+	self should: [ encoder decode: '-_8=' ] raise: SimdUTFInvalidBase64.
+	encoder := SimdUTF base64Encoder beForAnyAlphabet; standardAlphabetWith: $- and: $_; yourself.
+	self should: [ encoder decode: '+/8=' ] raise: SimdUTFInvalidBase64.
+	encoder beForAnyAlphabet.
+	self assert: (encoder decode: '+/8=') equals: #[251 255].
+	self assert: (encoder decode: '-_8=') equals: #[251 255]
+]
+
+{ #category : 'tests' }
 SimdUTFBase64EncoderTests >> testRangesAndInto [
 	| encoder destination |
 	encoder := SimdUTF base64Encoder.
