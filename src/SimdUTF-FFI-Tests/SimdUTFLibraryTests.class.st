@@ -450,6 +450,29 @@ SimdUTFLibraryTests >> testExternalAddressDestination [
 ]
 
 { #category : 'tests' }
+SimdUTFLibraryTests >> testLatin1OfWideTextMakesNoResult [
+	"SU_F_LATIN1 and a character beyond U+00FF: ERROR 1002 at its position, as the primitive, decoded into an empty ByteString (no result of the size of the text)"
+
+	| bytes |
+	bytes := (String new: 200000 withAll: $a) utf8Encoded , '€' utf8Encoded , (String new: 10 withAll: $b) utf8Encoded.
+	self
+		assert: (SimdUTFLibrary decode: bytes from: 1 to: bytes size flags: 32 wideStringClass: WideString into: nil at: 1)
+		equals: (SimdUTFSmalltalk errorWord: 1002 at: 200001).
+	self
+		assert: (SimdUTFLibrary decode: bytes from: 1 to: bytes size flags: 32 wideStringClass: WideString into: nil at: 1)
+		equals: (SimdUTFSmalltalk decode: bytes from: 1 to: bytes size flags: 32 wideStringClass: WideString into: nil at: 1).
+	self assert: (SimdUTFLibrary decode: bytes from: 1 to: 200000 flags: 32 wideStringClass: WideString into: nil at: 1) size equals: 200000.
+	"invalid UTF-8 after the wide character: the validity error comes first"
+	bytes := bytes , #[16rFF].
+	self
+		assert: (SimdUTFLibrary decode: bytes from: 1 to: bytes size flags: 32 wideStringClass: WideString into: nil at: 1)
+		equals: (SimdUTFSmalltalk errorWord: 1 at: bytes size).
+	SimdUTFLibrary minimumUnits: 1.
+	SimdUTF testHook: #pluginMissing value: true.
+	self should: [ SimdUTF utf8DecodeLatin1: '€a' utf8Encoded ] raise: SimdUTFInvalidCharacter
+]
+
+{ #category : 'tests' }
 SimdUTFLibraryTests >> testKindsOnlyThePrimitiveTakes [
 	"The library takes the kinds that simdUTFUnits names, as SimdUTFSmalltalk: #'bad argument' for any other byte or word object, which the primitive takes (docs/SimdUTF.md, Backends)"
 

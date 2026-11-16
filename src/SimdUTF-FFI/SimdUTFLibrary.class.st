@@ -177,7 +177,7 @@ SimdUTFLibrary >> encode: s from: a to: b flags: f into: d at: i [
 
 { #category : 'backend protocol' }
 SimdUTFLibrary >> decode: s from: a to: b flags: f wideStringClass: w into: d at: i [
-	"As primitiveDecode: the characters are measured (su_ffi_measure, DECODED with the encoding and the BOM flag of f, which answers chars * 2 + wide), then written (su_ffi_decode) into a new instance of w (for wide characters, or SU_F_WIDE) or of ByteString, or into d.  With SU_F_LATIN1 and wide characters, the decode into the ByteString answers NOT_LATIN1 at its position, as the primitive does"
+	"As primitiveDecode: the characters are measured (su_ffi_measure, DECODED with the encoding and the BOM flag of f, which answers chars * 2 + wide), then written (su_ffi_decode) into a new instance of w (for wide characters, or SU_F_WIDE) or of ByteString, or into d.  With SU_F_LATIN1 and wide characters, the decode into an empty ByteString answers NOT_LATIN1 at its position, as the primitive does, and nothing of the size of the text is made"
 
 	| source |
 	(SimdUTFSmalltalk checkDecode: s from: a to: b flags: f wideStringClass: w into: d at: i)
@@ -189,6 +189,11 @@ SimdUTFLibrary >> decode: s from: a to: b flags: f wideStringClass: w into: d at
 		d
 			ifNil: [
 				measure := self primMeasure: address words: 0 units: units start0: a - 1 stop0: b flags: 64 + (f bitAnd: 15).
+				"SU_F_LATIN1, and the text is wide: the decode into an empty ByteString answers NOT_LATIN1 at its position, which the engine checks before the room; no result of the size of the text is made"
+				(measure >= 0 and: [ (f bitAnd: 32) ~= 0 and: [ measure odd ] ]) ifTrue: [
+					^ self new: ByteString units: 0 unitBytes: 1 during: [ :dst :dstUnits |
+						self primDecode: address units: units start0: a - 1 stop0: b flags: f
+							dst: dst dstWords: 0 dstUnits: dstUnits at0: 0 ] ].
 				wide := (f bitAnd: 16) ~= 0 or: [ (f bitAnd: 32) = 0 and: [ measure odd ] ].
 				self
 					new: (wide ifTrue: [ w ] ifFalse: [ ByteString ])
