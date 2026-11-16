@@ -725,7 +725,9 @@ SimdUTFLibraryTests >> testVersionAndNames [
 	forced := OSEnvironment current at: 'SIMDUTF_FORCE_IMPLEMENTATION' ifAbsent: [ '' ].
 	forced isEmpty
 		ifTrue: [ self assert: SimdUTFLibrary forcedImplementation equals: '' ]
-		ifFalse: [ self assert: ({ forced. 'refused ' , forced } includes: SimdUTFLibrary forcedImplementation) ].
+		ifFalse: [
+			self assert: (SimdUTFLibrary forcedImplementation = forced
+				or: [ SimdUTFLibrary forcedImplementation asByteArray = (SimdUTFTestData refusedNoteOf: forced) ]) ].
 	SimdUTF pluginAvailable ifFalse: [ ^ self ].
 	"the plugin and the library choose their kernel by the same rule"
 	self assert: SimdUTFLibrary implementationName equals: (SimdUTF pluginInfo at: 4).

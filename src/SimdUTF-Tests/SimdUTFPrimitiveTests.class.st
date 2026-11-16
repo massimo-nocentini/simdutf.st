@@ -33,7 +33,7 @@ SimdUTFPrimitiveTests >> testForcedImplementation [
 	(variable isNil or: [ variable isEmpty ])
 		ifTrue: [ self assert: (info at: 7) isNil ]
 		ifFalse: [
-			self assert: ((info at: 7) = variable or: [ (info at: 7) = ('refused ' , variable) ]).
+			self assert: ((info at: 7) = variable or: [ (info at: 7) asByteArray = (SimdUTFTestData refusedNoteOf: variable) ]).
 			(info at: 7) = variable ifTrue: [ self assert: (info at: 4) equals: variable ] ].
 	self assert: SimdUTF forcedImplementation equals: (info at: 7)
 ]

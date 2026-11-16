@@ -9,6 +9,17 @@ Class {
 	#tag : 'Support'
 }
 
+{ #category : 'accessing' }
+SimdUTFTestData class >> refusedNoteOf: aString [
+	"The bytes of the note of the engine for a SIMDUTF_FORCE_IMPLEMENTATION of aString that it refuses: 'refused <value>' in UTF-8, cut to 63 bytes (su_info.forced has 64 with its NUL)"
+
+	| bytes |
+	bytes := ('refused ' , aString) utf8Encoded.
+	^ bytes size > 63
+		ifTrue: [ bytes first: 63 ]
+		ifFalse: [ bytes ]
+]
+
 { #category : 'data' }
 SimdUTFTestData class >> bytes: n random: aRandom [
 	"n random bytes"
