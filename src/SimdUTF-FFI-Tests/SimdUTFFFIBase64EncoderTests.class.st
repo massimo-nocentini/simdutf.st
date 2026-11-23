@@ -1,5 +1,5 @@
 "
-I run SimdUTFBase64EncoderTests on the #ffi backend, SimdUTFLibrary.
+I run `SimdUTFBase64EncoderTests` on the `#ffi` backend, `SimdUTFLibrary`.
 "
 Class {
 	#name : 'SimdUTFFFIBase64EncoderTests',

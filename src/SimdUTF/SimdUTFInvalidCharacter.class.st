@@ -1,5 +1,5 @@
 "
-I am an error of SimdUTF: Codes 5 and 6 from a String, position counting characters, and 1002 NOT_LATIN1, position counting the bytes of the source.
+I am an error of `SimdUTF`: Codes 5 and 6 from a String, `position` counting characters, and 1002 `NOT_LATIN1`, `position` counting the bytes of the source.
 "
 Class {
 	#name : 'SimdUTFInvalidCharacter',

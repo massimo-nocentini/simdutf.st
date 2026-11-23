@@ -1,5 +1,5 @@
 "
-I run SimdUTFSlowTests on the #ffi backend, SimdUTFLibrary: large results made pinned in old space; skipped unless the environment has SU_SLOW.
+I run `SimdUTFSlowTests` on the `#ffi` backend, `SimdUTFLibrary`: large results made pinned in old space; skipped unless the environment has `SU_SLOW`.
 "
 Class {
 	#name : 'SimdUTFFFISlowTests',

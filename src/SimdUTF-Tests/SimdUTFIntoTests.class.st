@@ -1,5 +1,5 @@
 "
-I test SimdUTF: The into: methods: room, needed, nothing written on an error.
+I test SimdUTF: The `into:` methods: room, needed, nothing written on an error.
 "
 Class {
 	#name : 'SimdUTFIntoTests',

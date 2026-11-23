@@ -1,5 +1,5 @@
 "
-I am the backend of the SimdUTFPlugin: the primitives of the plugin, on my class side, answer the backend protocol of SimdUTF themselves (docs/SimdUTF.md, Primitive contract).  A failed primitive answers a SimdUTFFailure with its error code; primInfo answers nil.
+I am the backend of the SimdUTFPlugin: the primitives of the plugin, on my class side, answer the backend protocol of `SimdUTF` themselves (`docs/SimdUTF.md`, Primitive contract). A failed primitive answers a `SimdUTFFailure` with its error code; `primInfo` answers nil.
 "
 Class {
 	#name : 'SimdUTFPrimitives',

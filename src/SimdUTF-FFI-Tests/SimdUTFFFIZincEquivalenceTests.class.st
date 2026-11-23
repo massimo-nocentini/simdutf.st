@@ -1,5 +1,5 @@
 "
-I run SimdUTFZincEquivalenceTests on the #ffi backend, SimdUTFLibrary.
+I run `SimdUTFZincEquivalenceTests` on the `#ffi` backend, `SimdUTFLibrary`.
 "
 Class {
 	#name : 'SimdUTFFFIZincEquivalenceTests',

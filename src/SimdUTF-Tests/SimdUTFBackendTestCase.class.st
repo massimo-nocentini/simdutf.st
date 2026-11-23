@@ -1,5 +1,5 @@
 "
-I am the abstract test of a backend of SimdUTF: each subclass runs once per backend, hook #backend set to backendObject.
+I am the abstract test of a backend of `SimdUTF`: each subclass runs once per backend, hook `#backend` set to `backendObject`.
 "
 Class {
 	#name : 'SimdUTFBackendTestCase',

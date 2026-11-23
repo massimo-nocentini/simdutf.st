@@ -1,13 +1,35 @@
 "
-I am libSimdUTFFFI, the engine of the SimdUTFPlugin built as a library of its own, which I call through the FFI of the image (plugins/SimdUTFPlugin/include/ffi/suFFI.h of https://github.com/massimo-nocentini/pharo-vm has the contract).
+I am `libSimdUTFFFI`, the engine of the SimdUTFPlugin built as a library of its own, which I call through the FFI of the image (`plugins/SimdUTFPlugin/include/ffi/suFFI.h` of https://github.com/massimo-nocentini/pharo-vm has the contract).
 
-My class side answers the backend protocol of SimdUTF as the primitives answer it: the same results, status words and failures, in the same order, for the sources and destinations whose kinds simdUTFUnits names (ByteArray, ByteString, ByteSymbol, WideString, WideSymbol and their subclasses, CompiledCode excepted), the only ones the facade passes.  Any other byte or word object, which the primitive takes (a WordArray, a LargePositiveInteger...), is #'bad argument' here, as in SimdUTFSmalltalk.  The library sees addresses, not objects, so the checks of the primitive run in Smalltalk first (SimdUTFSmalltalk class>>checkEncode:... and the like), before anything is pinned or copied: the kinds of the arguments, the numbers, the ranges, the class argument, and the destination (its kind, not the source, not read-only, the index).
+## The backend protocol
 
-A source is read in place when it is exactly a ByteArray, a ByteString or a WideString (simdUTFFFIEncoding), else from a copy of its units (simdUTFPassableCopy: a Symbol, an instance of a subclass).  A result is made in two calls: one that sizes it (su_ffi_measure, or the base64 formula), then one that writes it into a new object, made pinned and unpinned once the call returns.  A destination is written in place when it is exactly a ByteArray, a ByteString or a WideString, else through a copy of its units, copied back when the call succeeds.  An object is pinned for the call only, and left as pinned as it was.
+My class side answers the backend protocol of `SimdUTF` as the primitives answer it: the same results, status words and failures, in the same order, for the sources and destinations whose kinds `simdUTFUnits` names (`ByteArray`, `ByteString`, `ByteSymbol`, `WideString`, `WideSymbol` and their subclasses, `CompiledCode` excepted), the only ones the facade passes. Any other byte or word object, which the primitive takes (a `WordArray`, a `LargePositiveInteger`...), is `#'bad argument'` here, as in `SimdUTFSmalltalk`.
 
-Callouts use the default same-thread runner (FFILibrary>>runner), which the pinning needs: under a runner of another thread one process could unpin an object while the callout of another one reads it.  The same can happen between the green threads of one OS thread (a process preempted inside its bracket lets the others of its priority run): an object is pinned, used and unpinned under a reentrant Mutex (pinLock), so that a process never unpins what another one still reads.  Code outside me that unpins an object I am given is its own business.
+The library sees addresses, not objects, so the checks of the primitive run in Smalltalk first (`SimdUTFSmalltalk class>>checkEncode:...` and the like), before anything is pinned or copied:
 
-I look for the library in the directories of the VM, the image and the system (FFIUnix64LibraryFinder and the like), as libSimdUTFFFI.so, libSimdUTFFFI.dylib, SimdUTFFFI.dll or libSimdUTFFFI.dll; libraryPath: names it instead.
+- the kinds of the arguments,
+- the numbers,
+- the ranges,
+- the class argument,
+- and the destination (its kind, not the source, not read-only, the index).
+
+## Sources, results and destinations
+
+- A source is read in place when it is exactly a `ByteArray`, a `ByteString` or a `WideString` (`simdUTFFFIEncoding`), else from a copy of its units (`simdUTFPassableCopy`: a Symbol, an instance of a subclass).
+- A result is made in two calls: one that sizes it (`su_ffi_measure`, or the base64 formula), then one that writes it into a new object, made pinned and unpinned once the call returns.
+- A destination is written in place when it is exactly a `ByteArray`, a `ByteString` or a `WideString`, else through a copy of its units, copied back when the call succeeds.
+
+An object is pinned for the call only, and left as pinned as it was.
+
+## Threads and processes
+
+Callouts use the default same-thread runner (`FFILibrary>>runner`), which the pinning needs: under a runner of another thread one process could unpin an object while the callout of another one reads it. The same can happen between the green threads of one OS thread (a process preempted inside its bracket lets the others of its priority run): an object is pinned, used and unpinned under a reentrant Mutex (`pinLock`), so that a process never unpins what another one still reads.
+
+Code outside me that unpins an object I am given is its own business.
+
+## The library
+
+I look for the library in the directories of the VM, the image and the system (`FFIUnix64LibraryFinder` and the like), as `libSimdUTFFFI.so`, `libSimdUTFFFI.dylib`, `SimdUTFFFI.dll` or `libSimdUTFFFI.dll`; `libraryPath:` names it instead.
 "
 Class {
 	#name : 'SimdUTFLibrary',

@@ -1,5 +1,5 @@
 "
-I am an error of SimdUTF: Codes 1 to 6 (and 11) from UTF-8 input; position counts bytes.
+I am an error of `SimdUTF`: Codes 1 to 6 (and 11) from UTF-8 input; `position` counts bytes.
 "
 Class {
 	#name : 'SimdUTFInvalidUTF8',

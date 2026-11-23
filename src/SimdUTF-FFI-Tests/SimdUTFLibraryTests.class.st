@@ -1,5 +1,18 @@
 "
-I test SimdUTFLibrary itself: the protocol and the names, the failures of the library, pinning (sources and destinations left as pinned as they were, results unpinned), read-only and CompiledCode arguments, Symbols and instances of subclasses passed through copies, the class argument of a decode, the threshold of the facade, a missing plugin, libraryPath:, and the same answers as SimdUTFSmalltalk and the plugin on random calls.  Skipped when the library is not found.
+I test `SimdUTFLibrary` itself:
+
+- the protocol and the names,
+- the failures of the library,
+- pinning (sources and destinations left as pinned as they were, results unpinned),
+- read-only and `CompiledCode` arguments,
+- Symbols and instances of subclasses passed through copies,
+- the class argument of a decode,
+- the threshold of the facade,
+- a missing plugin,
+- `libraryPath:`,
+- and the same answers as `SimdUTFSmalltalk` and the plugin on random calls.
+
+Skipped when the library is not found.
 "
 Class {
 	#name : 'SimdUTFLibraryTests',

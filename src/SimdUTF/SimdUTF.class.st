@@ -1,7 +1,13 @@
 "
 I am the API of SimdUTF, on my class side only: transcoding between UTF-8, UTF-16LE, UTF-16BE, Latin-1 and UTF-32, validation and base64, with exact sizes, absolute positions in the errors, and no state between calls.
 
-Each public method calls a backend, which answers as the primitives of the SimdUTFPlugin answer (docs/SimdUTF.md, Primitive contract): SimdUTFPrimitives with the plugin, SimdUTFLibrary (the package SimdUTF-FFI) without it for inputs of at least SimdUTFLibrary minimumUnits units, else SimdUTFSmalltalk.  The choice is made once a session.
+Each public method calls a backend, which answers as the primitives of the SimdUTFPlugin answer (`docs/SimdUTF.md`, Primitive contract):
+
+- `SimdUTFPrimitives` with the plugin,
+- `SimdUTFLibrary` (the package `SimdUTF-FFI`) without it for inputs of at least `SimdUTFLibrary minimumUnits` units,
+- else `SimdUTFSmalltalk`.
+
+The choice is made once a session.
 "
 Class {
 	#name : 'SimdUTF',

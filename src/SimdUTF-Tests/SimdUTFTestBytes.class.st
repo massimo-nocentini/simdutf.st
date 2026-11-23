@@ -1,5 +1,5 @@
 "
-I am a subclass of ByteArray for the tests (as a UUID is in some images): SimdUTF reads and writes me as a ByteArray.
+I am a subclass of `ByteArray` for the tests (as a `UUID` is in some images): `SimdUTF` reads and writes me as a `ByteArray`.
 "
 Class {
 	#name : 'SimdUTFTestBytes',

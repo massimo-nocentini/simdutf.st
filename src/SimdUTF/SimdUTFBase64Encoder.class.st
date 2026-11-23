@@ -1,5 +1,7 @@
 "
-I encode and decode base64 with SimdUTF, configured with the selectors of ZnBase64Encoder (but alphabet:, and whitespace: other than #separator, which signal SimdUTFArgumentError), and convert whole buffers: SimdUTF base64Encoder can replace ZnBase64Encoder new where those selectors suffice.  I always skip ASCII white space when decoding, and refuse any other character outside the alphabet.
+I encode and decode base64 with `SimdUTF`, configured with the selectors of `ZnBase64Encoder` (but `alphabet:`, and `whitespace:` other than `#separator`, which signal `SimdUTFArgumentError`), and convert whole buffers: `SimdUTF base64Encoder` can replace `ZnBase64Encoder new` where those selectors suffice.
+
+I always skip ASCII white space when decoding, and refuse any other character outside the alphabet.
 "
 Class {
 	#name : 'SimdUTFBase64Encoder',

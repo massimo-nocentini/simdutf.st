@@ -1,5 +1,5 @@
 "
-I test SimdUTF: Large round trips, per backend; skipped unless the environment has SU_SLOW.
+I test SimdUTF: Large round trips, per backend; skipped unless the environment has `SU_SLOW`.
 "
 Class {
 	#name : 'SimdUTFSlowTests',

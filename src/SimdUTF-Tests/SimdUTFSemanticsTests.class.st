@@ -1,5 +1,5 @@
 "
-I test SimdUTF: Where SimdUTF deliberately differs from Zinc (docs/SimdUTF.md, Semantics against Zinc).
+I test SimdUTF: Where SimdUTF deliberately differs from Zinc (`docs/SimdUTF.md`, Semantics against Zinc).
 "
 Class {
 	#name : 'SimdUTFSemanticsTests',

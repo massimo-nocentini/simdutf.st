@@ -1,5 +1,5 @@
 "
-I run SimdUTFIntoTests on the #ffi backend, SimdUTFLibrary.
+I run `SimdUTFIntoTests` on the `#ffi` backend, `SimdUTFLibrary`.
 "
 Class {
 	#name : 'SimdUTFFFIIntoTests',

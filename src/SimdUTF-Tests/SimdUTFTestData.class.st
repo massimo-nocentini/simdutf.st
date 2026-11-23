@@ -1,5 +1,7 @@
 "
-I make the inputs of the tests of SimdUTF, on my class side, from a seeded Random so that a failure can be replayed: strings of five kinds (#ascii, #latin, #bmp, #astral, #mixed) and bytes.  The strings have no U+FEFF, U+FFFE or U+FFFF, which Zinc treats specially (docs/SimdUTF.md, Semantics against Zinc), and no surrogate.
+I make the inputs of the tests of SimdUTF, on my class side, from a seeded Random so that a failure can be replayed: strings of five kinds (`#ascii`, `#latin`, `#bmp`, `#astral`, `#mixed`) and bytes.
+
+The strings have no U+FEFF, U+FFFE or U+FFFF, which Zinc treats specially (`docs/SimdUTF.md`, Semantics against Zinc), and no surrogate.
 "
 Class {
 	#name : 'SimdUTFTestData',

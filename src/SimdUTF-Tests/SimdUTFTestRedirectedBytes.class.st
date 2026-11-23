@@ -1,5 +1,5 @@
 "
-I am a subclass of ByteArray for the tests whose replaceFrom:to:with:startingAt: does not write my own bytes, as ExternalAddress writes through the address it holds: a backend must write a destination as the plugin does, into its own bytes, whatever its class overrides.
+I am a subclass of `ByteArray` for the tests whose `replaceFrom:to:with:startingAt:` does not write my own bytes, as `ExternalAddress` writes through the address it holds: a backend must write a destination as the plugin does, into its own bytes, whatever its class overrides.
 "
 Class {
 	#name : 'SimdUTFTestRedirectedBytes',

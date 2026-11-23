@@ -1,7 +1,13 @@
 "
-The baseline of SimdUTF (https://github.com/massimo-nocentini/simdutf.st): transcoding between UTF-8, UTF-16LE/BE, Latin-1 and UTF-32, validation and base64 for Pharo 12 to 15, on the SimdUTFPlugin of the VM, on the library libSimdUTFFFI through the FFI, or in pure Smalltalk.
+The baseline of [SimdUTF](https://github.com/massimo-nocentini/simdutf.st): transcoding between UTF-8, UTF-16LE/BE, Latin-1 and UTF-32, validation and base64 for Pharo 12 to 15, on the SimdUTFPlugin of the VM, on the library `libSimdUTFFFI` through the FFI, or in pure Smalltalk.
 
-Groups: Core (the package SimdUTF, which needs no other project), Tests (SimdUTF-Tests), FFI (SimdUTF-FFI: the library libSimdUTFFFI through the FFI, on a VM without the plugin), FFITests (SimdUTF-FFI-Tests); default loads all of them.
+Groups:
+
+- `Core` (the package `SimdUTF`, which needs no other project),
+- `Tests` (`SimdUTF-Tests`),
+- `FFI` (`SimdUTF-FFI`: the library `libSimdUTFFFI` through the FFI, on a VM without the plugin),
+- `FFITests` (`SimdUTF-FFI-Tests`);
+- `default` loads all of them.
 "
 Class {
 	#name : 'BaselineOfSimdUTF',

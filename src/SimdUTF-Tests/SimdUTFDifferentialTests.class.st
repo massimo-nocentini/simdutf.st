@@ -1,5 +1,5 @@
 "
-I test SimdUTF: SimdUTFPrimitives against SimdUTFSmalltalk on random calls; skipped without the plugin.
+I test SimdUTF: `SimdUTFPrimitives` against `SimdUTFSmalltalk` on random calls; skipped without the plugin.
 "
 Class {
 	#name : 'SimdUTFDifferentialTests',

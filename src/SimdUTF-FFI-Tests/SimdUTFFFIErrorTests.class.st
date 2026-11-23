@@ -1,5 +1,5 @@
 "
-I run SimdUTFErrorTests on the #ffi backend, SimdUTFLibrary.
+I run `SimdUTFErrorTests` on the `#ffi` backend, `SimdUTFLibrary`.
 "
 Class {
 	#name : 'SimdUTFFFIErrorTests',

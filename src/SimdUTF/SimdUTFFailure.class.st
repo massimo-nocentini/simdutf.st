@@ -1,5 +1,5 @@
 "
-I am the error code of a failed primitive of the SimdUTFPlugin, or of a backend call that fails as the primitive would (ec: a Symbol, such as #'bad argument', or nil when the module is missing).
+I am the error code of a failed primitive of the SimdUTFPlugin, or of a backend call that fails as the primitive would (`ec`: a Symbol, such as `#'bad argument'`, or nil when the module is missing).
 "
 Class {
 	#name : 'SimdUTFFailure',

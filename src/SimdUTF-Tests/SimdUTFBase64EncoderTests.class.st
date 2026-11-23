@@ -1,5 +1,5 @@
 "
-I test SimdUTF: SimdUTFBase64Encoder mirrors ZnBase64Encoder.
+I test SimdUTF: `SimdUTFBase64Encoder` mirrors `ZnBase64Encoder`.
 "
 Class {
 	#name : 'SimdUTFBase64EncoderTests',

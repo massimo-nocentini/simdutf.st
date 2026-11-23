@@ -1,5 +1,10 @@
 "
-I am the abstract error of invalid input to SimdUTF: code is the error code of docs/SimdUTF.md (simdutf's error_code, or 1001 ODD_UTF16_LENGTH, 1002 NOT_LATIN1), position the absolute 1-based index of the offending unit in the source.  I am not resumable: a whole-buffer conversion has no result to resume with.  on: ZnCharacterEncodingError catches me, as it catches Zinc's errors.
+I am the abstract error of invalid input to `SimdUTF`:
+
+- `code` is the error code of `docs/SimdUTF.md` (simdutf's `error_code`, or 1001 `ODD_UTF16_LENGTH`, 1002 `NOT_LATIN1`),
+- `position` the absolute 1-based index of the offending unit in the source.
+
+I am not resumable: a whole-buffer conversion has no result to resume with. `on: ZnCharacterEncodingError` catches me, as it catches Zinc's errors.
 "
 Class {
 	#name : 'SimdUTFEncodingError',

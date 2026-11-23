@@ -1,5 +1,5 @@
 "
-I am signalled by the into: methods of SimdUTF when the destination has less room than the result needs from the index on: needed is the units it must have free (bytes of a byte destination, characters of a WideString).  Nothing was written.
+I am signalled by the `into:` methods of `SimdUTF` when the destination has less room than the result needs from the index on: `needed` is the units it must have free (bytes of a byte destination, characters of a `WideString`). Nothing was written.
 "
 Class {
 	#name : 'SimdUTFOutputTooSmall',
