@@ -21,7 +21,7 @@ Metacello new
 	load: #( 'Core' )
 ```
 
-Groups: `Core` (`SimdUTF`), `Tests` (`SimdUTF-Tests`), `FFI` (`SimdUTF-FFI`), `FFITests` (`SimdUTF-FFI-Tests`); `default` loads all of them.
+Groups: `Core` (`SimdUTF`), `Tests` (`SimdUTF-Tests`), `FFI` (`SimdUTF-FFI`), `FFITests` (`SimdUTF-FFI-Tests`); `default` loads the VM plugin groups (`Core` and `Tests`).
 From a checkout of the VM, `plugins/SimdUTFPlugin/tests/load-simdutf.st` loads the submodule, and `plugins/SimdUTFPlugin/tests/run-st-tests.sh` runs the tests.
 
 ## API

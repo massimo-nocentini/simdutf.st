@@ -7,7 +7,7 @@ Groups:
 - `Tests` (`SimdUTF-Tests`),
 - `FFI` (`SimdUTF-FFI`: the library `libSimdUTFFFI` through the FFI, on a VM without the plugin),
 - `FFITests` (`SimdUTF-FFI-Tests`);
-- `default` loads all of them.
+- `default` loads the VM plugin groups (`Core` and `Tests`). `FFI` and `FFITests` remain opt-in groups.
 "
 Class {
 	#name : 'BaselineOfSimdUTF',
@@ -30,5 +30,5 @@ BaselineOfSimdUTF >> baseline: spec [
 			group: 'Tests' with: #( 'SimdUTF-Tests' );
 			group: 'FFI' with: #( 'SimdUTF-FFI' );
 			group: 'FFITests' with: #( 'SimdUTF-FFI-Tests' );
-			group: 'default' with: #( 'Core' 'Tests' 'FFI' 'FFITests' ) ]
+			group: 'default' with: #( 'Core' 'Tests' ) ]
 ]
